@@ -4,14 +4,14 @@ import { ProductCard } from '../components/ProductCard';
 import { getProducts, getCategories, getGallery, getBusinessProfile, formatRupiah } from '../lib/publicDataService';
 import {
   INITIAL_CATEGORIES,
-  INITIAL_PRODUCTS,
+  HOME_INITIAL_PRODUCTS,
   INITIAL_GALLERY,
   INITIAL_BUSINESS_PROFILE
-} from '../lib/constants';
+} from '../lib/homeSeed';
 import { Product, Category, GalleryItem, BusinessProfile } from '../types';
 
 export const Home: React.FC = () => {
-  const [allProducts, setAllProducts] = useState<Product[]>(() => INITIAL_PRODUCTS);
+  const [allProducts, setAllProducts] = useState<Product[]>(() => HOME_INITIAL_PRODUCTS);
   const [categories, setCategories] = useState<Category[]>(() => INITIAL_CATEGORIES);
   const [galleryPreview, setGalleryPreview] = useState<GalleryItem[]>(() =>
     INITIAL_GALLERY.slice(0, 3)
@@ -23,6 +23,7 @@ export const Home: React.FC = () => {
   const [mobileCompareTab, setMobileCompareTab] = useState<'solid' | 'particle'>('solid');
 
   useEffect(() => {
+    let cancelled = false;
     async function loadData() {
       try {
         const [prods, cats, gals, prof] = await Promise.all([
@@ -31,6 +32,7 @@ export const Home: React.FC = () => {
           getGallery(),
           getBusinessProfile(),
         ]);
+        if (cancelled) return;
         if (prods.length > 0) setAllProducts(prods);
         if (cats.length > 0) setCategories(cats);
         if (gals.length > 0) setGalleryPreview(gals.slice(0, 3));
@@ -39,7 +41,16 @@ export const Home: React.FC = () => {
         console.warn('Error refreshing home data:', err);
       }
     }
-    loadData();
+    // Defer background Supabase hydration until after first paint so CPU/network focus 100% on LCP
+    let timerId: ReturnType<typeof setTimeout> | null = null;
+    const rafId = requestAnimationFrame(() => {
+      timerId = setTimeout(loadData, 150);
+    });
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(rafId);
+      if (timerId) clearTimeout(timerId);
+    };
   }, []);
 
   // Hero interactive showcase items - fokus ke mebel Jati Belanda & Solid populer
@@ -231,8 +242,8 @@ export const Home: React.FC = () => {
               <img
                 src={currentHero.image}
                 alt={currentHero.title}
-                width={750}
-                height={563}
+                width={640}
+                height={480}
                 loading="eager"
                 decoding="sync"
                 fetchPriority="high"

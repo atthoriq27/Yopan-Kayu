@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useRef, useCallback } from 'react';
 import { useLocation } from 'react-router-dom';
 import { getBusinessProfile, getWhatsAppUrl, PROFILE_UPDATED_EVENT } from '../lib/publicDataService';
-import { INITIAL_BUSINESS_PROFILE } from '../lib/constants';
+import { INITIAL_BUSINESS_PROFILE } from '../lib/homeSeed';
 import { BusinessProfile } from '../types';
 import { WhatsAppIcon } from './icons/WhatsAppIcon';
 
@@ -28,7 +28,9 @@ export const WhatsAppFloat: React.FC = () => {
   const buttonRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    getBusinessProfile().then(setProfile);
+    const timer = setTimeout(() => {
+      getBusinessProfile().then(setProfile);
+    }, 150);
 
     const handleProfileUpdate = (e: any) => {
       if (e.detail) {
@@ -38,6 +40,7 @@ export const WhatsAppFloat: React.FC = () => {
 
     window.addEventListener(PROFILE_UPDATED_EVENT, handleProfileUpdate);
     return () => {
+      clearTimeout(timer);
       window.removeEventListener(PROFILE_UPDATED_EVENT, handleProfileUpdate);
     };
   }, []);

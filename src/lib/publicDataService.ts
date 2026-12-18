@@ -2,10 +2,10 @@ import { isSupabaseConfigured, publicSupabaseRest } from './supabaseConfig';
 import { Category, Product, GalleryItem, BusinessProfile } from '../types';
 import {
   INITIAL_CATEGORIES,
-  INITIAL_PRODUCTS,
+  HOME_INITIAL_PRODUCTS,
   INITIAL_GALLERY,
   INITIAL_BUSINESS_PROFILE
-} from './constants';
+} from './homeSeed';
 
 export const STORAGE_KEYS = {
   CATEGORIES: 'yk_categories_v1',
@@ -48,7 +48,7 @@ function ensureLocalSeed() {
     setLocal(STORAGE_KEYS.CATEGORIES, INITIAL_CATEGORIES);
   }
   if (!localStorage.getItem(STORAGE_KEYS.PRODUCTS)) {
-    setLocal(STORAGE_KEYS.PRODUCTS, INITIAL_PRODUCTS);
+    setLocal(STORAGE_KEYS.PRODUCTS, HOME_INITIAL_PRODUCTS);
   }
   if (!localStorage.getItem(STORAGE_KEYS.GALLERY)) {
     setLocal(STORAGE_KEYS.GALLERY, INITIAL_GALLERY);
@@ -108,7 +108,7 @@ export async function getProducts(options?: {
   }
 
   const categories = getLocal<Category[]>(STORAGE_KEYS.CATEGORIES, isSupabaseConfigured ? [] : INITIAL_CATEGORIES);
-  let list = getLocal<Product[]>(STORAGE_KEYS.PRODUCTS, isSupabaseConfigured ? [] : INITIAL_PRODUCTS);
+  let list = getLocal<Product[]>(STORAGE_KEYS.PRODUCTS, isSupabaseConfigured ? [] : HOME_INITIAL_PRODUCTS);
 
   list = list.map(prod => ({
     ...prod,
@@ -149,7 +149,7 @@ export async function getProductBySlug(slug: string): Promise<Product | null> {
   }
 
   const categories = getLocal<Category[]>(STORAGE_KEYS.CATEGORIES, INITIAL_CATEGORIES);
-  const list = getLocal<Product[]>(STORAGE_KEYS.PRODUCTS, INITIAL_PRODUCTS);
+  const list = getLocal<Product[]>(STORAGE_KEYS.PRODUCTS, HOME_INITIAL_PRODUCTS);
   const found = list.find(p => p.slug === slug);
   if (!found) return null;
   return {

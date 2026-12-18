@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { getBusinessProfile, getWhatsAppUrl, PROFILE_UPDATED_EVENT } from '../lib/publicDataService';
-import { INITIAL_BUSINESS_PROFILE } from '../lib/constants';
+import { INITIAL_BUSINESS_PROFILE } from '../lib/homeSeed';
 import { BusinessProfile } from '../types';
 import { WhatsAppIcon } from './icons/WhatsAppIcon';
 
@@ -14,7 +14,9 @@ export const Navbar: React.FC = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    getBusinessProfile().then(setProfile);
+    const timer = setTimeout(() => {
+      getBusinessProfile().then(setProfile);
+    }, 150);
 
     const handleProfileUpdate = (e: any) => {
       if (e.detail) {
@@ -24,6 +26,7 @@ export const Navbar: React.FC = () => {
 
     window.addEventListener(PROFILE_UPDATED_EVENT, handleProfileUpdate);
     return () => {
+      clearTimeout(timer);
       window.removeEventListener(PROFILE_UPDATED_EVENT, handleProfileUpdate);
     };
   }, []);
