@@ -22,10 +22,10 @@ export const About: React.FC = () => {
     'Halo Pak Heri, saya membaca profil usaha Yopan Kayu dan ingin berdiskusi mengenai proyek kriya mebel.'
   );
 
-  const storyText = profile?.about_story || DEFAULT_ABOUT_STORY;
-  const storyParagraphs = storyText
+  const storyText: string = (profile?.about_story || DEFAULT_ABOUT_STORY) as string;
+  const storyParagraphs: string[] = storyText
     .split(/\n\s*\n/)
-    .map((p) => p.trim())
+    .map((p: string) => p.trim())
     .filter(Boolean);
 
   return (
@@ -52,6 +52,10 @@ export const About: React.FC = () => {
             <img
               src={profile?.about_image_url || DEFAULT_ABOUT_IMAGE}
               alt={profile?.about_badge_text || 'Pak Suheri (Pak Heri) - Pengrajin dan Pemilik Yopan Kayu'}
+              width={480}
+              height={600}
+              decoding="async"
+              fetchPriority="high"
               className="w-full h-full object-cover"
               onError={(e) => {
                 (e.target as HTMLImageElement).src = DEFAULT_ABOUT_IMAGE;
@@ -75,7 +79,7 @@ export const About: React.FC = () => {
             {profile?.about_title || DEFAULT_ABOUT_TITLE}
           </h2>
 
-          {storyParagraphs.map((paragraph, idx) => (
+          {storyParagraphs.map((paragraph: string, idx: number) => (
             <p key={idx} className="text-sm text-[#52443b] leading-relaxed">
               {paragraph}
             </p>

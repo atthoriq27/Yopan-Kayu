@@ -3,14 +3,15 @@ import { Link } from 'react-router-dom';
 import { AdminLayout } from '../../components/AdminLayout';
 import { CustomSelect } from '../../components/CustomSelect';
 import { getProducts, getCategories, deleteProduct, saveProduct, formatRupiah } from '../../lib/dataService';
+import { INITIAL_PRODUCTS, INITIAL_CATEGORIES } from '../../lib/constants';
 import { Product, Category } from '../../types';
 
 export const AdminProducts: React.FC = () => {
-  const [products, setProducts] = useState<Product[]>([]);
-  const [categories, setCategories] = useState<Category[]>([]);
+  const [products, setProducts] = useState<Product[]>(() => INITIAL_PRODUCTS);
+  const [categories, setCategories] = useState<Category[]>(() => INITIAL_CATEGORIES);
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('semua');
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
   const loadData = async () => {

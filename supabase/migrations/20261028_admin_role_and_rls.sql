@@ -14,23 +14,40 @@ CREATE TABLE IF NOT EXISTS public.admin_users (
 -- Aktifkan Row Level Security (RLS) pada tabel admin_users
 ALTER TABLE public.admin_users ENABLE ROW LEVEL SECURITY;
 
--- Cabut akses publik apapun ke admin_users
+-- Berikan izin akses tabel ke authenticated dan service_role
+GRANT ALL ON public.admin_users TO authenticated;
+GRANT ALL ON public.admin_users TO service_role;
 REVOKE ALL ON public.admin_users FROM anon;
 
--- Policy admin_users: Hanya user yang sedang login yang dapat mengecek apakah ID-nya ada di admin_users
+-- Policy admin_users: Pengguna yang login boleh memeriksa status admin miliknya sendiri
+-- (Catatan penting: TIDAK BOLEH ada subquery ke admin_users di sini untuk mencegah infinite recursion di PostgreSQL)
 DROP POLICY IF EXISTS "Users can check their own admin status" ON public.admin_users;
 CREATE POLICY "Users can check their own admin status"
 ON public.admin_users FOR SELECT
 TO authenticated
-USING (auth.uid() = user_id OR EXISTS (SELECT 1 FROM public.admin_users WHERE user_id = auth.uid()));
+USING (auth.uid() = user_id);
 
--- Policy admin_users: Hanya super-admin/admin terdaftar yang bisa menambah/mengubah admin_users
+-- Policy admin_users: Pengelolaan tabel admin_users menggunakan is_admin() yang berstatus SECURITY DEFINER
 DROP POLICY IF EXISTS "Admins can manage admin_users" ON public.admin_users;
-CREATE POLICY "Admins can manage admin_users"
-ON public.admin_users FOR ALL
+DROP POLICY IF EXISTS "Admins can insert admin_users" ON public.admin_users;
+DROP POLICY IF EXISTS "Admins can update admin_users" ON public.admin_users;
+DROP POLICY IF EXISTS "Admins can delete admin_users" ON public.admin_users;
+
+CREATE POLICY "Admins can insert admin_users"
+ON public.admin_users FOR INSERT
 TO authenticated
-USING (EXISTS (SELECT 1 FROM public.admin_users WHERE user_id = auth.uid()))
-WITH CHECK (EXISTS (SELECT 1 FROM public.admin_users WHERE user_id = auth.uid()));
+WITH CHECK (public.is_admin());
+
+CREATE POLICY "Admins can update admin_users"
+ON public.admin_users FOR UPDATE
+TO authenticated
+USING (public.is_admin())
+WITH CHECK (public.is_admin());
+
+CREATE POLICY "Admins can delete admin_users"
+ON public.admin_users FOR DELETE
+TO authenticated
+USING (public.is_admin());
 
 
 -- 2. Helper Function: is_admin()

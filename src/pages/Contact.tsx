@@ -157,6 +157,10 @@ export const Contact: React.FC = () => {
               <img
                 src="https://lh3.googleusercontent.com/aida-public/AB6AXuDkg3kc7OU0nWehXp6lC6ikojWVfiU-_kOYWp_uKk8Gs3PpT45OaCXxNjBY3s7gpauAiwrp1X8vwUd8ScOf7NVPi93SMWiKiZiDhEw_Dpd5HTuhKZ6OzI46K9PvP3aPk0a3UZNpOU3MeD5H-BRCqymZ8rIeQRN_C-ogmokuEkaGbas0DLRmqWzWY1ntyFRcdsDvQd57Xu_V2LhRc0zRS2ovRK51XsX0atZWkEZ9-qEkL3jJJthH08DuiA"
                 alt="Peta Lokasi Workshop Tigaraksa"
+                width={640}
+                height={360}
+                loading="lazy"
+                decoding="async"
                 className="w-full h-full object-cover"
               />
               <div className="absolute inset-0 bg-black/25 backdrop-blur-[1px] flex items-center justify-center p-3">

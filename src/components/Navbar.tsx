@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { getBusinessProfile, getWhatsAppUrl, PROFILE_UPDATED_EVENT } from '../lib/dataService';
+import { INITIAL_BUSINESS_PROFILE } from '../lib/constants';
 import { BusinessProfile } from '../types';
 import { WhatsAppIcon } from './icons/WhatsAppIcon';
 
 export const Navbar: React.FC = () => {
-  const [profile, setProfile] = useState<BusinessProfile | null>(null);
+  const [profile, setProfile] = useState<BusinessProfile>(() => INITIAL_BUSINESS_PROFILE);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -65,6 +66,9 @@ export const Navbar: React.FC = () => {
             <img
               src={profile?.logo_url || '/logo/logo-only.svg'}
               alt={profile?.business_name || 'Logo Yopan Kayu'}
+              width={40}
+              height={40}
+              decoding="async"
               className="w-8 h-8 sm:w-10 sm:h-10 object-contain rounded-lg flex-shrink-0 group-hover:scale-105 transition-transform"
             />
             <span className="font-serif text-lg sm:text-2xl font-bold tracking-tight text-[#1c1c19] leading-none truncate">
@@ -213,6 +217,10 @@ export const Navbar: React.FC = () => {
               <img
                 src={profile?.logo_url || '/logo/logo-only.svg'}
                 alt={profile?.business_name || 'Logo Yopan Kayu'}
+                width={32}
+                height={32}
+                loading="lazy"
+                decoding="async"
                 className="w-8 h-8 object-contain rounded-md flex-shrink-0"
               />
               <span className="font-serif text-base font-bold text-[#1c1c19]">

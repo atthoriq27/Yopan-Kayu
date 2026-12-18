@@ -11,10 +11,11 @@ import {
 import { Product, Category, GalleryItem, BusinessProfile } from '../types';
 
 export const Home: React.FC = () => {
-  const [featuredProducts, setFeaturedProducts] = useState<Product[]>([]);
-  const [allProducts, setAllProducts] = useState<Product[]>([]);
-  const [categories, setCategories] = useState<Category[]>([]);
-  const [galleryPreview, setGalleryPreview] = useState<GalleryItem[]>([]);
+  const [allProducts, setAllProducts] = useState<Product[]>(() => INITIAL_PRODUCTS);
+  const [categories, setCategories] = useState<Category[]>(() => INITIAL_CATEGORIES);
+  const [galleryPreview, setGalleryPreview] = useState<GalleryItem[]>(() =>
+    INITIAL_GALLERY.slice(0, 3)
+  );
   const [profile, setProfile] = useState<BusinessProfile>(() => INITIAL_BUSINESS_PROFILE);
   const [activeCategorySlug, setActiveCategorySlug] = useState<string>('all');
   const [activeHeroSlide, setActiveHeroSlide] = useState<number>(0);
@@ -30,10 +31,9 @@ export const Home: React.FC = () => {
           getGallery(),
           getBusinessProfile(),
         ]);
-        setAllProducts(prods);
-        setFeaturedProducts(prods.filter(p => p.is_featured).slice(0, 4));
-        setCategories(cats);
-        setGalleryPreview(gals.slice(0, 3));
+        if (prods.length > 0) setAllProducts(prods);
+        if (cats.length > 0) setCategories(cats);
+        if (gals.length > 0) setGalleryPreview(gals.slice(0, 3));
         if (prof) setProfile(prof);
       } catch (err) {
         console.warn('Error refreshing home data:', err);
@@ -226,7 +226,11 @@ export const Home: React.FC = () => {
               <img
                 src={currentHero.image}
                 alt={currentHero.title}
-                key={currentHero.slug}
+                width={600}
+                height={750}
+                loading="eager"
+                decoding="sync"
+                fetchPriority="high"
                 className="w-full h-full object-cover transition-all duration-700 ease-out group-hover:scale-103"
               />
 
@@ -414,6 +418,10 @@ export const Home: React.FC = () => {
               <img
                 src={selectedWood.image}
                 alt={selectedWood.name}
+                width={600}
+                height={450}
+                loading="lazy"
+                decoding="async"
                 className="w-full h-full object-cover"
               />
             </div>
@@ -682,6 +690,10 @@ export const Home: React.FC = () => {
                     <img
                       src={profile?.about_image_url || 'https://lh3.googleusercontent.com/aida-public/AB6AXuBe0pN2zKVEc3QUClmDoxqxceKE8cniJa-8CManzl-wjm19aE1cLRV-s8ehpMbQxVtqe3WQ3y6m1OqRYATluIaOkT7t3g4NxoWh44Y95JCguiKVBjOStmFRewmmgApdEnwc8jszsUieQqKa76Om_JdxWG1XVoEV7owvs6HE9DAuz06qkHSmdztZ2kT1A2Sgo0lCrDHKk9_3eGkTmIt2Ma6eiLpyGWePH2PXkbD6UEYw8E6PRzTQ1bUR0w'}
                       alt={profile?.about_badge_text || 'Pak Heri - Owner'}
+                      width={44}
+                      height={44}
+                      loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover"
                     />
                   </div>
@@ -831,7 +843,10 @@ export const Home: React.FC = () => {
                   <img
                     src={item.image_url}
                     alt={item.title}
+                    width={480}
+                    height={330}
                     loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover group-hover:scale-103 transition-transform duration-700 ease-out"
                   />
                   {item.category && (

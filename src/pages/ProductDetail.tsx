@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { getProductBySlug, getProducts, getBusinessProfile, getWhatsAppUrl, formatRupiah } from '../lib/dataService';
+import { INITIAL_PRODUCTS, INITIAL_BUSINESS_PROFILE } from '../lib/constants';
 import { Product, BusinessProfile } from '../types';
 import { ProductCard } from '../components/ProductCard';
 import { WhatsAppIcon } from '../components/icons/WhatsAppIcon';
@@ -9,11 +10,12 @@ export const ProductDetail: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
 
-  const [product, setProduct] = useState<Product | null>(null);
-  const [activeImage, setActiveImage] = useState<string>('');
+  const initialProd = slug ? INITIAL_PRODUCTS.find(p => p.slug === slug) : null;
+  const [product, setProduct] = useState<Product | null>(() => initialProd || null);
+  const [activeImage, setActiveImage] = useState<string>(() => initialProd?.image_url || '');
   const [relatedProducts, setRelatedProducts] = useState<Product[]>([]);
-  const [profile, setProfile] = useState<BusinessProfile | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [profile, setProfile] = useState<BusinessProfile | null>(() => INITIAL_BUSINESS_PROFILE);
+  const [loading, setLoading] = useState(() => !initialProd);
 
   useEffect(() => {
     async function loadProductData() {

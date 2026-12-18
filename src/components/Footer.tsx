@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { getBusinessProfile, getWhatsAppUrl, PROFILE_UPDATED_EVENT } from '../lib/dataService';
+import { INITIAL_BUSINESS_PROFILE } from '../lib/constants';
 import { BusinessProfile } from '../types';
 import { WhatsAppIcon } from './icons/WhatsAppIcon';
 
 export const Footer: React.FC = () => {
-  const [profile, setProfile] = useState<BusinessProfile | null>(null);
+  const [profile, setProfile] = useState<BusinessProfile>(() => INITIAL_BUSINESS_PROFILE);
   const location = useLocation();
 
   useEffect(() => {
@@ -50,6 +51,10 @@ export const Footer: React.FC = () => {
               <img
                 src={profile?.logo_url || '/logo/logo-only.svg'}
                 alt={profile?.business_name || 'Logo Yopan Kayu'}
+                width={36}
+                height={36}
+                loading="lazy"
+                decoding="async"
                 className="w-9 h-9 object-contain rounded-lg flex-shrink-0 group-hover:scale-105 transition-transform"
               />
               <div className="flex flex-col">

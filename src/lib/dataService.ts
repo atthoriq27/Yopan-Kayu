@@ -1,4 +1,4 @@
-import { supabase, isSupabaseConfigured } from './supabase';
+import { isSupabaseConfigured, publicSupabaseRest } from './supabaseConfig';
 import { Category, Product, GalleryItem, BusinessProfile } from '../types';
 import {
   INITIAL_CATEGORIES,
@@ -6,6 +6,17 @@ import {
   INITIAL_GALLERY,
   INITIAL_BUSINESS_PROFILE
 } from './constants';
+
+// Lazily load full Supabase SDK (Auth, Storage, PostgREST mutations) only when needed (Admin CMS)
+let supabaseModulePromise: Promise<typeof import('./supabase')> | null = null;
+async function getSupabaseClient() {
+  if (!isSupabaseConfigured) return null;
+  if (!supabaseModulePromise) {
+    supabaseModulePromise = import('./supabase');
+  }
+  const mod = await supabaseModulePromise;
+  return mod.supabase;
+}
 
 const STORAGE_KEYS = {
   CATEGORIES: 'yk_categories_v1',
@@ -130,13 +141,9 @@ ensureLocalSeed();
 
 // ---------------- CATEGORIES ----------------
 export async function getCategories(): Promise<Category[]> {
-  if (isSupabaseConfigured && supabase) {
+  if (isSupabaseConfigured) {
     try {
-      const { data, error } = await supabase
-        .from('categories')
-        .select('*')
-        .order('name');
-      if (error) throw error;
+      const data = await publicSupabaseRest<Category[]>('categories?select=*&order=name.asc');
       const result = (data || []) as Category[];
       setLocal(STORAGE_KEYS.CATEGORIES, result);
       return result;
@@ -160,6 +167,7 @@ export async function saveCategory(category: Partial<Category>): Promise<Categor
     updated_at: now
   };
 
+  const supabase = await getSupabaseClient();
   if (isSupabaseConfigured && supabase) {
     try {
       const { data, error } = await supabase
@@ -196,6 +204,7 @@ export async function saveCategory(category: Partial<Category>): Promise<Categor
 }
 
 export async function deleteCategory(id: string): Promise<boolean> {
+  const supabase = await getSupabaseClient();
   if (isSupabaseConfigured && supabase) {
     try {
       const { error } = await supabase.from('categories').delete().eq('id', id);
@@ -224,38 +233,63 @@ export async function getProducts(options?: {
 }): Promise<Product[]> {
   const { categorySlug, featuredOnly, search, includeInactive = false } = options || {};
 
-  if (isSupabaseConfigured && supabase) {
+  if (isSupabaseConfigured && !includeInactive) {
     try {
-      let query = supabase
-        .from('products')
-        .select(`
-          *,
-          category:categories(*),
-          images:product_images(*)
-        `)
-        .order('created_at', { ascending: false });
-
-      if (!includeInactive) {
-        query = query.eq('is_active', true);
-      }
+      const params = new URLSearchParams();
+      params.set('select', '*,category:categories(*),images:product_images(*)');
+      params.set('order', 'created_at.desc');
+      params.set('is_active', 'eq.true');
       if (featuredOnly) {
-        query = query.eq('is_featured', true);
+        params.set('is_featured', 'eq.true');
       }
       if (search) {
-        query = query.ilike('name', `%${search}%`);
+        params.set('name', `ilike.*${search}*`);
       }
 
-      const { data, error } = await query;
-      if (error) throw error;
-
+      const data = await publicSupabaseRest<Product[]>(`products?${params.toString()}`);
       let result = (data || []) as Product[];
-      setLocal(STORAGE_KEYS.PRODUCTS, result);
+      if (!featuredOnly && !search) {
+        setLocal(STORAGE_KEYS.PRODUCTS, result);
+      }
       if (categorySlug && categorySlug !== 'semua') {
         result = result.filter(p => p.category?.slug === categorySlug);
       }
       return result;
     } catch (err) {
       console.warn('Supabase getProducts failed, using local store:', err);
+    }
+  } else if (isSupabaseConfigured && includeInactive) {
+    const supabase = await getSupabaseClient();
+    if (supabase) {
+      try {
+        let query = supabase
+          .from('products')
+          .select(`
+            *,
+            category:categories(*),
+            images:product_images(*)
+          `)
+          .order('created_at', { ascending: false });
+
+        if (featuredOnly) {
+          query = query.eq('is_featured', true);
+        }
+        if (search) {
+          query = query.ilike('name', `%${search}%`);
+        }
+
+        const { data, error } = await query;
+        if (error) throw error;
+
+        let result = (data || []) as Product[];
+        setLocal(STORAGE_KEYS.PRODUCTS, result);
+        if (categorySlug && categorySlug !== 'semua') {
+          result = result.filter(p => p.category?.slug === categorySlug);
+        }
+        return result;
+      } catch (err) {
+        console.warn('Supabase getProducts (admin) failed, using local store:', err);
+      }
     }
   }
 
@@ -290,19 +324,14 @@ export async function getProducts(options?: {
 }
 
 export async function getProductBySlug(slug: string): Promise<Product | null> {
-  if (isSupabaseConfigured && supabase) {
+  if (isSupabaseConfigured) {
     try {
-      const { data, error } = await supabase
-        .from('products')
-        .select(`
-          *,
-          category:categories(*),
-          images:product_images(*)
-        `)
-        .eq('slug', slug)
-        .single();
-      if (error) throw error;
-      return data;
+      const params = new URLSearchParams();
+      params.set('select', '*,category:categories(*),images:product_images(*)');
+      params.set('slug', `eq.${slug}`);
+      params.set('limit', '1');
+      const data = await publicSupabaseRest<Product[]>(`products?${params.toString()}`);
+      if (data && data.length > 0) return data[0];
     } catch (err) {
       console.warn('Supabase getProductBySlug failed, trying local:', err);
     }
@@ -319,6 +348,7 @@ export async function getProductBySlug(slug: string): Promise<Product | null> {
 }
 
 export async function getProductById(id: string): Promise<Product | null> {
+  const supabase = await getSupabaseClient();
   if (isSupabaseConfigured && supabase) {
     try {
       const { data, error } = await supabase
@@ -372,6 +402,7 @@ export async function saveProduct(
     updated_at: now
   };
 
+  const supabase = await getSupabaseClient();
   if (isSupabaseConfigured && supabase) {
     try {
       const { data, error } = await supabase
@@ -444,6 +475,7 @@ export async function saveProduct(
 }
 
 export async function deleteProduct(id: string): Promise<boolean> {
+  const supabase = await getSupabaseClient();
   if (isSupabaseConfigured && supabase) {
     try {
       await supabase.from('product_images').delete().eq('product_id', id);
@@ -466,28 +498,28 @@ export async function deleteProduct(id: string): Promise<boolean> {
 
 // ---------------- GALLERY ----------------
 export async function getGallery(categoryFilter?: string): Promise<GalleryItem[]> {
-  if (isSupabaseConfigured && supabase) {
+  if (isSupabaseConfigured) {
     try {
-      let query = supabase
-        .from('gallery')
-        .select('*')
-        .order('created_at', { ascending: false });
-
+      const params = new URLSearchParams();
+      params.set('select', '*');
+      params.set('order', 'created_at.desc');
       if (categoryFilter && categoryFilter !== 'Semua') {
-        query = query.eq('category', categoryFilter);
+        params.set('category', `eq.${categoryFilter}`);
       }
 
-      const { data, error } = await query;
-      if (error) throw error;
+      const data = await publicSupabaseRest<GalleryItem[]>(`gallery?${params.toString()}`);
       const result = (data || []) as GalleryItem[];
-      setLocal(STORAGE_KEYS.GALLERY, result);
-      return result;
+      if (result.length > 0) {
+        setLocal(STORAGE_KEYS.GALLERY, result);
+        return result;
+      }
+      return INITIAL_GALLERY;
     } catch (err) {
       console.warn('Supabase getGallery failed, using local store:', err);
     }
   }
 
-  let list = getLocal<GalleryItem[]>(STORAGE_KEYS.GALLERY, isSupabaseConfigured ? [] : INITIAL_GALLERY);
+  let list = getLocal<GalleryItem[]>(STORAGE_KEYS.GALLERY, INITIAL_GALLERY);
   if (categoryFilter && categoryFilter !== 'Semua') {
     list = list.filter(item => item.category === categoryFilter);
   }
@@ -509,6 +541,7 @@ export async function saveGalleryItem(item: Partial<GalleryItem>): Promise<Galle
     updated_at: now
   };
 
+  const supabase = await getSupabaseClient();
   if (isSupabaseConfigured && supabase) {
     try {
       const { data, error } = await supabase
@@ -545,6 +578,7 @@ export async function saveGalleryItem(item: Partial<GalleryItem>): Promise<Galle
 }
 
 export async function deleteGalleryItem(id: string): Promise<boolean> {
+  const supabase = await getSupabaseClient();
   if (isSupabaseConfigured && supabase) {
     try {
       const { error } = await supabase.from('gallery').delete().eq('id', id);
@@ -565,45 +599,60 @@ export async function deleteGalleryItem(id: string): Promise<boolean> {
 }
 
 // ---------------- BUSINESS PROFILE ----------------
+const PROFILE_CACHE_TTL_MS = 60_000;
+let cachedBusinessProfile: { data: BusinessProfile; expiresAt: number } | null = null;
+let inflightBusinessProfile: Promise<BusinessProfile> | null = null;
+
 export async function getBusinessProfile(): Promise<BusinessProfile> {
-  if (isSupabaseConfigured && supabase) {
-    try {
-      const { data, error } = await supabase
-        .from('business_profile')
-        .select('*')
-        .limit(1)
-        .maybeSingle();
-
-      if (error && error.code !== 'PGRST116') throw error;
-
-      if (data) {
-        const result: BusinessProfile = {
-          ...INITIAL_BUSINESS_PROFILE,
-          ...data,
-          about_image_url: data.about_image_url || INITIAL_BUSINESS_PROFILE.about_image_url,
-          about_badge_text: data.about_badge_text || INITIAL_BUSINESS_PROFILE.about_badge_text,
-          about_title: data.about_title || INITIAL_BUSINESS_PROFILE.about_title,
-          about_story: data.about_story || INITIAL_BUSINESS_PROFILE.about_story,
-        };
-        // Sync local cache with fresh server data
-        setLocal(STORAGE_KEYS.PROFILE, result);
-        return result;
-      }
-    } catch (err) {
-      console.warn('Supabase getBusinessProfile failed, using local store:', err);
-    }
+  if (cachedBusinessProfile && Date.now() < cachedBusinessProfile.expiresAt) {
+    return cachedBusinessProfile.data;
+  }
+  if (inflightBusinessProfile) {
+    return inflightBusinessProfile;
   }
 
-  // Fallback to local store or initial constants
-  const local = getLocal<BusinessProfile>(STORAGE_KEYS.PROFILE, INITIAL_BUSINESS_PROFILE);
-  return {
-    ...INITIAL_BUSINESS_PROFILE,
-    ...local,
-    about_image_url: local.about_image_url || INITIAL_BUSINESS_PROFILE.about_image_url,
-    about_badge_text: local.about_badge_text || INITIAL_BUSINESS_PROFILE.about_badge_text,
-    about_title: local.about_title || INITIAL_BUSINESS_PROFILE.about_title,
-    about_story: local.about_story || INITIAL_BUSINESS_PROFILE.about_story,
-  };
+  inflightBusinessProfile = (async () => {
+    if (isSupabaseConfigured) {
+      try {
+        const rows = await publicSupabaseRest<BusinessProfile[]>('business_profile?select=*&limit=1');
+        const data = rows && rows.length > 0 ? rows[0] : null;
+
+        if (data) {
+          const result: BusinessProfile = {
+            ...INITIAL_BUSINESS_PROFILE,
+            ...data,
+            about_image_url: data.about_image_url || INITIAL_BUSINESS_PROFILE.about_image_url,
+            about_badge_text: data.about_badge_text || INITIAL_BUSINESS_PROFILE.about_badge_text,
+            about_title: data.about_title || INITIAL_BUSINESS_PROFILE.about_title,
+            about_story: data.about_story || INITIAL_BUSINESS_PROFILE.about_story,
+          };
+          setLocal(STORAGE_KEYS.PROFILE, result);
+          cachedBusinessProfile = { data: result, expiresAt: Date.now() + PROFILE_CACHE_TTL_MS };
+          return result;
+        }
+      } catch (err) {
+        console.warn('Supabase getBusinessProfile failed, using local store:', err);
+      }
+    }
+
+    const local = getLocal<BusinessProfile>(STORAGE_KEYS.PROFILE, INITIAL_BUSINESS_PROFILE);
+    const fallback: BusinessProfile = {
+      ...INITIAL_BUSINESS_PROFILE,
+      ...local,
+      about_image_url: local.about_image_url || INITIAL_BUSINESS_PROFILE.about_image_url,
+      about_badge_text: local.about_badge_text || INITIAL_BUSINESS_PROFILE.about_badge_text,
+      about_title: local.about_title || INITIAL_BUSINESS_PROFILE.about_title,
+      about_story: local.about_story || INITIAL_BUSINESS_PROFILE.about_story,
+    };
+    cachedBusinessProfile = { data: fallback, expiresAt: Date.now() + PROFILE_CACHE_TTL_MS };
+    return fallback;
+  })();
+
+  try {
+    return await inflightBusinessProfile;
+  } finally {
+    inflightBusinessProfile = null;
+  }
 }
 
 export async function updateBusinessProfile(profile: Partial<BusinessProfile>): Promise<BusinessProfile> {
@@ -616,6 +665,7 @@ export async function updateBusinessProfile(profile: Partial<BusinessProfile>): 
 
   let finalResult = updated;
 
+  const supabase = await getSupabaseClient();
   if (isSupabaseConfigured && supabase) {
     try {
       const { data, error } = await supabase
@@ -645,6 +695,7 @@ export async function updateBusinessProfile(profile: Partial<BusinessProfile>): 
   }
 
   setLocal(STORAGE_KEYS.PROFILE, finalResult);
+  cachedBusinessProfile = { data: finalResult, expiresAt: Date.now() + PROFILE_CACHE_TTL_MS };
 
   if (typeof window !== 'undefined') {
     window.dispatchEvent(new CustomEvent(PROFILE_UPDATED_EVENT, { detail: finalResult }));
@@ -691,6 +742,7 @@ export async function uploadImage(
     console.warn('Client-side compression warning, falling back to original file:', compErr);
   }
 
+  const supabase = await getSupabaseClient();
   if (isSupabaseConfigured && supabase) {
     try {
       const fileExt = isLogo && file.type === 'image/png' ? 'png' : (file.type === 'image/svg+xml' ? 'svg' : 'jpg');
@@ -709,7 +761,7 @@ export async function uploadImage(
       const { error: uploadError } = await supabase.storage
         .from(bucket)
         .upload(filePath, uploadBlob, {
-          cacheControl: '3600',
+          cacheControl: '31536000',
           upsert: true,
           contentType: uploadBlob.type || file.type || 'image/jpeg'
         });
@@ -800,6 +852,7 @@ export function validatePasswordPolicy(password: string): PasswordValidationResu
 
 // ---------------- AUTHENTICATION & ROLE SEPARATION ----------------
 export async function getAdminSession() {
+  const supabase = await getSupabaseClient();
   if (isSupabaseConfigured && supabase) {
     try {
       // Use getUser() for server-verified authentication rather than untrusted local token storage
@@ -821,6 +874,7 @@ export async function getAdminSession() {
 }
 
 export async function checkIsAdmin(userId?: string): Promise<boolean> {
+  const supabase = await getSupabaseClient();
   if (!isSupabaseConfigured || !supabase) return false;
   try {
     let targetId = userId;
@@ -830,6 +884,17 @@ export async function checkIsAdmin(userId?: string): Promise<boolean> {
       targetId = user.id;
     }
 
+    // 1. Coba verifikasi via RPC is_admin() terlebih dahulu (melewati RLS dengan SECURITY DEFINER)
+    try {
+      const { data: rpcAdmin, error: rpcError } = await supabase.rpc('is_admin');
+      if (!rpcError && typeof rpcAdmin === 'boolean' && rpcAdmin === true) {
+        return true;
+      }
+    } catch (rpcEx) {
+      // Abaikan jika RPC belum dibuat, lanjut ke pengecekan tabel langsung
+    }
+
+    // 2. Pengecekan langsung ke tabel admin_users
     const { data, error } = await supabase
       .from('admin_users')
       .select('user_id')
@@ -860,6 +925,7 @@ export async function loginAdmin(
     return { success: false, error: 'Email dan kata sandi wajib diisi.' };
   }
 
+  const supabase = await getSupabaseClient();
   if (!isSupabaseConfigured || !supabase) {
     return {
       success: false,
@@ -934,6 +1000,7 @@ export async function changeAdminPassword(
     return { success: false, error: 'Sesi pengelola tidak aktif. Silakan login kembali.' };
   }
 
+  const supabase = await getSupabaseClient();
   if (!isSupabaseConfigured || !supabase) {
     return { success: false, error: 'Koneksi database Supabase tidak terpasang.' };
   }
@@ -966,6 +1033,7 @@ export async function changeAdminPassword(
 }
 
 export async function logoutAdmin(): Promise<void> {
+  const supabase = await getSupabaseClient();
   if (isSupabaseConfigured && supabase) {
     try {
       await supabase.auth.signOut();
@@ -981,6 +1049,7 @@ export async function logoutAdmin(): Promise<void> {
 
 // ---------------- MFA / 2FA (TOTP) MANAGEMENT ----------------
 export async function getMfaAssuranceLevel() {
+  const supabase = await getSupabaseClient();
   if (!isSupabaseConfigured || !supabase) {
     return { currentLevel: 'aal1', nextLevel: 'aal1', currentAuthenticationMethods: [] };
   }
@@ -998,6 +1067,7 @@ export async function getMfaAssuranceLevel() {
 }
 
 export async function listMfaFactors() {
+  const supabase = await getSupabaseClient();
   if (!isSupabaseConfigured || !supabase) return { all: [], totp: [] };
   try {
     const { data, error } = await supabase.auth.mfa.listFactors();
@@ -1013,6 +1083,7 @@ export async function listMfaFactors() {
 }
 
 export async function enrollMfaTotp() {
+  const supabase = await getSupabaseClient();
   if (!isSupabaseConfigured || !supabase) {
     return { error: 'Supabase belum terkonfigurasi.' };
   }
@@ -1029,6 +1100,7 @@ export async function enrollMfaTotp() {
 }
 
 export async function challengeAndVerifyMfa(factorId: string, code: string) {
+  const supabase = await getSupabaseClient();
   if (!isSupabaseConfigured || !supabase) {
     return { success: false, error: 'Supabase belum terkonfigurasi.' };
   }
@@ -1057,6 +1129,7 @@ export async function challengeAndVerifyMfa(factorId: string, code: string) {
 }
 
 export async function unenrollMfa(factorId: string) {
+  const supabase = await getSupabaseClient();
   if (!isSupabaseConfigured || !supabase) {
     return { success: false, error: 'Supabase belum terkonfigurasi.' };
   }

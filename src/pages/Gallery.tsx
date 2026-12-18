@@ -1,14 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import { getGallery, getBusinessProfile, getWhatsAppUrl } from '../lib/dataService';
+import { INITIAL_GALLERY, INITIAL_BUSINESS_PROFILE } from '../lib/constants';
 import { GalleryItem, BusinessProfile } from '../types';
 import { WhatsAppIcon } from '../components/icons/WhatsAppIcon';
 
 export const Gallery: React.FC = () => {
-  const [items, setItems] = useState<GalleryItem[]>([]);
+  const [items, setItems] = useState<GalleryItem[]>(() => INITIAL_GALLERY);
   const [activeCategory, setActiveCategory] = useState<string>('Semua');
-  const [profile, setProfile] = useState<BusinessProfile | null>(null);
+  const [profile, setProfile] = useState<BusinessProfile | null>(() => INITIAL_BUSINESS_PROFILE);
   const [selectedItem, setSelectedItem] = useState<GalleryItem | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
 
   const categories = ['Semua', 'Residensial', 'Interior Rumah', 'Kafe dan Komersial'];
 

@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { AdminLayout } from '../../components/AdminLayout';
 import { getCategories, saveCategory, deleteCategory } from '../../lib/dataService';
+import { INITIAL_CATEGORIES } from '../../lib/constants';
 import { Category } from '../../types';
 
 export const AdminCategories: React.FC = () => {
-  const [categories, setCategories] = useState<Category[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [categories, setCategories] = useState<Category[]>(() => INITIAL_CATEGORIES);
+  const [loading, setLoading] = useState(false);
 
   // New Category Form
   const [name, setName] = useState('');

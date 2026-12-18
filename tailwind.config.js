@@ -50,7 +50,7 @@ export default {
         }
       },
       fontFamily: {
-        serif: ["'Playfair Display'", "'Merriweather'", "Georgia", "serif"],
+        serif: ["'Playfair Display'", "Georgia", "serif"],
         sans: ["'Plus Jakarta Sans'", "system-ui", "-apple-system", "sans-serif"],
       },
       boxShadow: {
