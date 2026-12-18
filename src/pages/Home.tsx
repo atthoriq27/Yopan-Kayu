@@ -118,7 +118,7 @@ export const Home: React.FC = () => {
       durability: 'Awet Bertahun-tahun (Kering Oven Bebas Rayap)',
       hardness: 'Solid, Kuat dan Ringan',
       finishType: 'Natural Clear Doff, Semi-Gloss, atau Vernis Warna Gelap',
-      image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuBkdHLfVX7_rVhk4nTmZU-KYB-qUESB944nrPyLq660IXW_e015yZ9278Sx_IEtVGSDj56aOP2QDpt5mvI9o_CgR3NFuVin44gLtkjhUhz_XE-ymHROlUHPERoPaBX2Jb_p5QOVpI2hgISr6CSPzy734P2KAPGsBnkIX6Fmhw2KTLidjLrNxKHTYOmotEXjyGJNf-Tc7BmWznQbksO04EKmJpJLUQKeVNlxrNrM-QkHdLWx4RFp3W10sQ'
+      image: '/images/wood-jati-belanda.webp'
     },
     {
       id: 'jati',
@@ -129,7 +129,7 @@ export const Home: React.FC = () => {
       durability: '50+ Tahun',
       hardness: 'Sangat Keras dan Berat',
       finishType: 'Natural Teak Oil / Clear Doff Halus',
-      image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCWWgmSdTQmqi-R2IxR7MTNxhPhbOWVe5W8C6FnWidcAyrYSaun1VS1YQfM4Ulr4EgKR7EqQqyMb_J5ot_L7qcmD-we1p7rBjENTQyaqZqVlr3e92B2wykVisaqofsP6TZ8i-8Ci5Z3VSPVaPF7H6egPcMiOQLWXYyD4XeQ7buOwkxV-VMld_gXj9p1RlcTRUauQmnh9vExHpAALJay_z8J-qJn3fdZ-yeX6FozkIgckOyE1GvINqsrRA'
+      image: '/images/wood-jati.webp'
     },
     {
       id: 'sungkai',
@@ -140,7 +140,7 @@ export const Home: React.FC = () => {
       durability: '20+ Tahun',
       hardness: 'Kuat Terstruktur',
       finishType: 'Natural Bleached Matte',
-      image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDdEtSe3HTAKqJHCF_UEkE6Z1DuROSEyAkTLB9SNxc0rIRQKv4i9nbC3ClAyBAnnqr4LPl3qZOChlsBAfKg4Ox7gG7fqbJAa4ktMLDbiCoIgY6AaiEQLzV7L5VYBrn7OXiUYH8dxwlLRrJCjEkFcCrjsxz-AxyfkfFAwwMiYOl4x-iQxbFyQS7uS8BXlf6ZxievJgcAR1Wh1hk7VjX6caSYgaTvYVIeVVCObPGf-XAVKVA56f1sPnrOrA'
+      image: '/images/wood-sungkai.webp'
     },
     {
       id: 'mahoni',
@@ -151,7 +151,7 @@ export const Home: React.FC = () => {
       durability: '25+ Tahun',
       hardness: 'Keras dan Padat',
       finishType: 'Walnut Semi-Gloss / Cokelat Tua',
-      image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuAWgyizXejC96nuADUU_mKweM9X_i72ko4OaZw0CnLm9YF71u2CV0D_G9nvw3JKt8SXSUhVEATGH6ezLXLKQl9sBhM9fB-9Os_o5Z0lgYoAjGAfdpFPsbooWP4ovR_zxr1eYZ7rbXECt0YhEP_uqOPSdss006DeHIiq7ZTi2fhh7jW5-bFaNV9UlvKU-ee0vZNY3jQY5SeihjJpryut0G5_QIFM6-OPvPxhfCJ3hscG3ft-kaTjxVhPlg'
+      image: '/images/wood-mahoni.webp'
     }
   ];
 
@@ -231,7 +231,7 @@ export const Home: React.FC = () => {
               <img
                 src={currentHero.image}
                 alt={currentHero.title}
-                width={1000}
+                width={750}
                 height={563}
                 loading="eager"
                 decoding="sync"
@@ -423,8 +423,8 @@ export const Home: React.FC = () => {
               <img
                 src={selectedWood.image}
                 alt={selectedWood.name}
-                width={600}
-                height={450}
+                width={512}
+                height={279}
                 loading="lazy"
                 decoding="async"
                 className="w-full h-full object-cover"
