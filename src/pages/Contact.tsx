@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { getBusinessProfile, getWhatsAppUrl } from '../lib/dataService';
+import { getBusinessProfile, getWhatsAppUrl } from '../lib/publicDataService';
 import { BusinessProfile } from '../types';
 import { WhatsAppIcon } from '../components/icons/WhatsAppIcon';
 import { CustomSelect } from '../components/CustomSelect';

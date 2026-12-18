@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { ProductCard } from '../components/ProductCard';
-import { getProducts, getCategories, getBusinessProfile, getWhatsAppUrl } from '../lib/dataService';
+import { getProducts, getCategories, getBusinessProfile, getWhatsAppUrl } from '../lib/publicDataService';
 import {
   INITIAL_CATEGORIES,
   INITIAL_PRODUCTS,

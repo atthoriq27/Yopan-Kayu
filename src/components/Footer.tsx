@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { getBusinessProfile, getWhatsAppUrl, PROFILE_UPDATED_EVENT } from '../lib/dataService';
+import { getBusinessProfile, getWhatsAppUrl, PROFILE_UPDATED_EVENT } from '../lib/publicDataService';
 import { INITIAL_BUSINESS_PROFILE } from '../lib/constants';
 import { BusinessProfile } from '../types';
 import { WhatsAppIcon } from './icons/WhatsAppIcon';

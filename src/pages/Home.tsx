@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ProductCard } from '../components/ProductCard';
-import { getProducts, getCategories, getGallery, getBusinessProfile, formatRupiah } from '../lib/dataService';
+import { getProducts, getCategories, getGallery, getBusinessProfile, formatRupiah } from '../lib/publicDataService';
 import {
   INITIAL_CATEGORIES,
   INITIAL_PRODUCTS,
@@ -76,6 +76,11 @@ export const Home: React.FC = () => {
     }
   ];
 
+  // Map known primary hero Supabase image to edge-cached WebP (automatically falls back to new Supabase URL if admin changes product photo)
+  const EDGE_HERO_WEBP: Record<string, string> = {
+    'https://unknmfxhuitptaeytzvf.supabase.co/storage/v1/object/public/products/1792749971496_nhioej.jpg': '/images/hero-meja-kerja.webp',
+  };
+
   // Hero interactive showcase items - sinkronkan dinamis dengan produk asli jika ada di database
   const dynamicHeroShowcase = (allProducts.filter(p => p.is_featured && p.image_url).length >= 3
     ? allProducts.filter(p => p.is_featured && p.image_url)
@@ -87,7 +92,7 @@ export const Home: React.FC = () => {
     finish: p.finish || 'Finishing Natural Rapi Halus',
     price: p.price,
     slug: p.slug,
-    image: p.image_url || '',
+    image: EDGE_HERO_WEBP[p.image_url || ''] || p.image_url || '',
     badge: idx === 0 ? 'Favorit Home Office' : (idx === 1 ? 'Set Kafe dan Resto' : 'Pilihan Workshop')
   }));
 
@@ -226,8 +231,8 @@ export const Home: React.FC = () => {
               <img
                 src={currentHero.image}
                 alt={currentHero.title}
-                width={600}
-                height={750}
+                width={1000}
+                height={563}
                 loading="eager"
                 decoding="sync"
                 fetchPriority="high"

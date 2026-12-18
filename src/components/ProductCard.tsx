@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Product } from '../types';
-import { formatRupiah } from '../lib/dataService';
+import { formatRupiah } from '../lib/publicDataService';
 
 interface ProductCardProps {
   product: Product;

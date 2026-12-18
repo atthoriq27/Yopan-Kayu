@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { getProductBySlug, getProducts, getBusinessProfile, getWhatsAppUrl, formatRupiah } from '../lib/dataService';
+import { getProductBySlug, getProducts, getBusinessProfile, getWhatsAppUrl, formatRupiah } from '../lib/publicDataService';
 import { INITIAL_PRODUCTS, INITIAL_BUSINESS_PROFILE } from '../lib/constants';
 import { Product, BusinessProfile } from '../types';
 import { ProductCard } from '../components/ProductCard';
