@@ -9,11 +9,18 @@ import {
 } from '../lib/constants';
 import { Product, Category, BusinessProfile } from '../types';
 import { WhatsAppIcon } from '../components/icons/WhatsAppIcon';
+import { usePageSeo } from '../lib/seo';
 
 export const Products: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const activeCategoryParam = searchParams.get('kategori') || 'semua';
   const searchQueryParam = searchParams.get('search') || '';
+
+  usePageSeo({
+    title: 'Katalog Produk Custom Furniture Kayu Solid & Jati Belanda | Yopan Kayu',
+    description: 'Jelajahi katalog lengkap mebel custom kayu solid dan jati belanda Yopan Kayu Tangerang: meja kerja, meja bar, bufet TV, lemari, dipan, rak, hingga perlengkapan kafe. Bisa custom ukuran.',
+    path: '/produk',
+  });
 
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);

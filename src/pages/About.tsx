@@ -9,8 +9,14 @@ import {
   DEFAULT_ABOUT_STORY
 } from '../lib/constants';
 import { WhatsAppIcon } from '../components/icons/WhatsAppIcon';
+import { usePageSeo } from '../lib/seo';
 
 export const About: React.FC = () => {
+  usePageSeo({
+    title: 'Tentang Workshop Pengrajin Kayu Yopan Kayu Tigaraksa Tangerang',
+    description: 'Kenali bengkel kriya kayu Yopan Kayu yang dikelola langsung oleh Pak Heri di Tigaraksa, Tangerang. Spesialis kayu jati belanda, jati solid, sungkai, dan mahoni.',
+    path: '/tentang',
+  });
   const [profile, setProfile] = useState<BusinessProfile | null>(null);
 
   useEffect(() => {

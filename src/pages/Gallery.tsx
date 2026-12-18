@@ -3,8 +3,14 @@ import { getGallery, getBusinessProfile, getWhatsAppUrl } from '../lib/publicDat
 import { INITIAL_GALLERY, INITIAL_BUSINESS_PROFILE } from '../lib/constants';
 import { GalleryItem, BusinessProfile } from '../types';
 import { WhatsAppIcon } from '../components/icons/WhatsAppIcon';
+import { usePageSeo } from '../lib/seo';
 
 export const Gallery: React.FC = () => {
+  usePageSeo({
+    title: 'Portofolio & Galeri Hasil Pengerjaan Mebel Custom | Yopan Kayu',
+    description: 'Dokumentasi asli hasil pengerjaan custom furniture kayu Yopan Kayu untuk rumah tinggal, kafe, kantor, dan ruang usaha di Tangerang dan Jabodetabek.',
+    path: '/galeri',
+  });
   const [items, setItems] = useState<GalleryItem[]>(() => INITIAL_GALLERY);
   const [activeCategory, setActiveCategory] = useState<string>('Semua');
   const [profile, setProfile] = useState<BusinessProfile | null>(() => INITIAL_BUSINESS_PROFILE);

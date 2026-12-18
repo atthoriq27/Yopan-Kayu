@@ -9,8 +9,14 @@ import {
   INITIAL_BUSINESS_PROFILE
 } from '../lib/homeSeed';
 import { Product, Category, GalleryItem, BusinessProfile } from '../types';
+import { usePageSeo } from '../lib/seo';
 
 export const Home: React.FC = () => {
+  usePageSeo({
+    title: 'Yopan Kayu - Jasa Custom Furniture dan Pengrajin Kayu Tangerang',
+    description: 'Yopan Kayu melayani jasa custom furniture dan pembuatan aneka produk kayu di Tangerang (Tigaraksa). Dari meja cafe, meja kerja, meja kasir, kitchen set, dipan, rak display, lemari, hingga booth usaha.',
+    path: '/',
+  });
   const [allProducts, setAllProducts] = useState<Product[]>(() => HOME_INITIAL_PRODUCTS);
   const [categories, setCategories] = useState<Category[]>(() => INITIAL_CATEGORIES);
   const [galleryPreview, setGalleryPreview] = useState<GalleryItem[]>(() =>

@@ -3,8 +3,15 @@ import { Link } from 'react-router-dom';
 import { getBusinessProfile, getWhatsAppUrl } from '../lib/publicDataService';
 import { BusinessProfile } from '../types';
 import { WhatsAppIcon } from '../components/icons/WhatsAppIcon';
+import { usePageSeo } from '../lib/seo';
 
 export const NotFound: React.FC = () => {
+  usePageSeo({
+    title: 'Halaman Tidak Ditemukan (404) | Yopan Kayu',
+    description: 'Halaman yang Anda cari tidak ditemukan di website Yopan Kayu.',
+    path: '/404',
+    noIndex: true,
+  });
   const [profile, setProfile] = useState<BusinessProfile | null>(null);
 
   useEffect(() => {

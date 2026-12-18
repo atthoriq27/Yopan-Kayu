@@ -5,6 +5,7 @@ import { INITIAL_PRODUCTS, INITIAL_BUSINESS_PROFILE } from '../lib/constants';
 import { Product, BusinessProfile } from '../types';
 import { ProductCard } from '../components/ProductCard';
 import { WhatsAppIcon } from '../components/icons/WhatsAppIcon';
+import { usePageSeo } from '../lib/seo';
 
 export const ProductDetail: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -16,6 +17,40 @@ export const ProductDetail: React.FC = () => {
   const [relatedProducts, setRelatedProducts] = useState<Product[]>([]);
   const [profile, setProfile] = useState<BusinessProfile | null>(() => INITIAL_BUSINESS_PROFILE);
   const [loading, setLoading] = useState(() => !initialProd);
+
+  usePageSeo({
+    title: product
+      ? `${product.name} - Custom Furniture Kayu | Yopan Kayu Tangerang`
+      : 'Detail Produk Custom Furniture Kayu | Yopan Kayu',
+    description: product?.description
+      ? `${product.description.slice(0, 150).trim()} — Pesan custom ukuran di Yopan Kayu Tigaraksa, Tangerang.`
+      : 'Lihat spesifikasi material, dimensi, finishing, dan estimasi harga produk custom furniture kayu solid dari Yopan Kayu Tangerang.',
+    path: slug ? `/produk/${slug}` : '/produk',
+    image: product?.image_url || undefined,
+    jsonLd: product
+      ? {
+          '@context': 'https://schema.org',
+          '@type': 'Product',
+          name: product.name,
+          description: product.description,
+          image: product.image_url ? [product.image_url] : undefined,
+          material: product.material || 'Kayu Solid',
+          brand: {
+            '@type': 'Brand',
+            name: 'Yopan Kayu',
+          },
+          offers: product.price > 0
+            ? {
+                '@type': 'Offer',
+                priceCurrency: 'IDR',
+                price: product.price,
+                availability: 'https://schema.org/InStock',
+                url: `https://yopankayu.com/produk/${product.slug}`,
+              }
+            : undefined,
+        }
+      : null,
+  });
 
   useEffect(() => {
     async function loadProductData() {

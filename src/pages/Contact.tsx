@@ -3,8 +3,14 @@ import { getBusinessProfile, getWhatsAppUrl } from '../lib/publicDataService';
 import { BusinessProfile } from '../types';
 import { WhatsAppIcon } from '../components/icons/WhatsAppIcon';
 import { CustomSelect } from '../components/CustomSelect';
+import { usePageSeo } from '../lib/seo';
 
 export const Contact: React.FC = () => {
+  usePageSeo({
+    title: 'Kontak & Lokasi Workshop Custom Furniture Tangerang | Yopan Kayu',
+    description: 'Konsultasi ukuran dan pesan custom meja, lemari, atau perabot kayu langsung via WhatsApp atau kunjungi workshop Yopan Kayu di Tigaraksa, Kabupaten Tangerang.',
+    path: '/kontak',
+  });
   const [profile, setProfile] = useState<BusinessProfile | null>(null);
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
